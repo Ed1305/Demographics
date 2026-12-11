@@ -1322,3 +1322,353 @@ canvas {
   html { scroll-behavior: auto; }
   * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* ============================================================
+   Motion details — restrained interactions for the dashboard
+   ============================================================ */
+
+html {
+  scroll-padding-top: 88px;
+}
+
+.topbar {
+  transition: background 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.topbar.is-scrolled {
+  background: rgba(18, 18, 17, 0.96);
+  border-bottom-color: var(--border-strong);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+}
+
+.topbar-actions {
+  gap: 8px;
+}
+
+.quick-menu {
+  position: relative;
+  z-index: 70;
+  flex-shrink: 0;
+}
+
+.quick-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-3);
+  color: var(--text-muted);
+  font: 500 12px/1 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 180ms ease, background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.quick-menu-trigger:hover,
+.quick-menu-trigger[aria-expanded='true'] {
+  color: var(--text);
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+.quick-menu-trigger:focus-visible,
+.quick-menu-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.quick-menu-trigger > .fa-compass {
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.quick-menu-chevron {
+  color: var(--text-soft);
+  font-size: 9px;
+  transition: transform 180ms ease;
+}
+
+.quick-menu.is-open .quick-menu-chevron {
+  transform: rotate(180deg);
+}
+
+.quick-menu-panel {
+  position: absolute;
+  top: calc(100% + 9px);
+  right: 0;
+  width: 228px;
+  padding: 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 15px;
+  background: rgba(27, 26, 25, 0.98);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.38);
+  transform-origin: top right;
+  backdrop-filter: blur(16px);
+}
+
+.quick-menu-panel[hidden] {
+  display: none !important;
+}
+
+.quick-menu.is-open .quick-menu-panel {
+  animation: quick-menu-enter 170ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+@keyframes quick-menu-enter {
+  from { opacity: 0; transform: translateY(-5px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.quick-menu-heading {
+  padding: 5px 9px 8px;
+  color: var(--text-soft);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+}
+
+.quick-menu-item {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) 14px;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 160ms ease, background 160ms ease, border-color 160ms ease;
+}
+
+.quick-menu-item > i:first-child {
+  color: var(--text-soft);
+  font-size: 12px;
+  text-align: center;
+  transition: color 160ms ease, transform 160ms ease;
+}
+
+.quick-menu-item:hover,
+.quick-menu-item.is-active {
+  color: var(--text);
+  background: var(--accent-dim);
+  border-color: rgba(242, 106, 33, 0.12);
+}
+
+.quick-menu-item:hover > i:first-child,
+.quick-menu-item.is-active > i:first-child {
+  color: var(--accent);
+  transform: translateX(1px);
+}
+
+.quick-menu-arrow {
+  color: var(--text-soft);
+  font-size: 9px;
+  opacity: 0;
+  transform: translate(-2px, 2px);
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.quick-menu-item:hover .quick-menu-arrow,
+.quick-menu-item.is-active .quick-menu-arrow {
+  opacity: 0.7;
+  transform: translate(0, 0);
+}
+
+.magnetic {
+  --magnetic-x: 0px;
+  --magnetic-y: 0px;
+  transform: translate3d(var(--magnetic-x), var(--magnetic-y), 0);
+  transition: transform 180ms cubic-bezier(0.18, 0.72, 0.25, 1), background 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+/* Reveal sections once as they enter the viewport. */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 520ms cubic-bezier(0.2, 0.7, 0.25, 1), transform 520ms cubic-bezier(0.2, 0.7, 0.25, 1);
+}
+
+.reveal-on-scroll.is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+/* Cursor-following glow is confined to surfaces so data remains crisp. */
+.spotlight-surface {
+  position: relative;
+  isolation: isolate;
+}
+
+.spotlight-surface::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: radial-gradient(230px circle at var(--spotlight-x, 50%) var(--spotlight-y, 50%), rgba(242, 106, 33, 0.095), transparent 72%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+
+.spotlight-surface:hover::before {
+  opacity: 1;
+}
+
+.spotlight-surface > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Metric cards react to pointer position with a deliberately small tilt. */
+.tilt-surface {
+  transform: perspective(900px) rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 220ms cubic-bezier(0.18, 0.72, 0.25, 1), border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.tilt-surface.is-tilting {
+  will-change: transform;
+}
+
+.tilt-surface:hover {
+  border-color: var(--border-strong);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.16);
+}
+
+.chart-card,
+.panel-card,
+.controls-panel,
+.empty-state,
+.filter-bar {
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.chart-card:hover,
+.panel-card:hover,
+.controls-panel:hover,
+.empty-state:hover,
+.filter-bar:hover {
+  border-color: var(--border-strong);
+}
+
+.nav-item {
+  transition: background 180ms var(--ease), color 180ms var(--ease), transform 180ms var(--ease);
+}
+
+.nav-item:hover {
+  transform: translateX(2px);
+}
+
+.nav-item i {
+  transition: transform 180ms ease;
+}
+
+button:not(:disabled):active {
+  filter: brightness(0.92);
+}
+
+/* A compact, always-available return path after a longer scroll. */
+.back-to-top {
+  position: fixed;
+  right: 28px;
+  bottom: 24px;
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: rgba(36, 35, 34, 0.92);
+  color: var(--text);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(10px) scale(0.96);
+  transition: opacity 200ms ease, visibility 200ms ease, transform 200ms cubic-bezier(0.2, 0.75, 0.25, 1), background 180ms ease, border-color 180ms ease;
+}
+
+.back-to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.back-to-top:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.back-to-top:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    flex-wrap: wrap;
+  }
+
+  .topbar-title {
+    min-width: 0;
+  }
+
+  .topbar-actions {
+    order: 3;
+    flex: 1 1 100%;
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .month-pill {
+    min-width: 0;
+  }
+
+  .quick-menu-trigger {
+    padding-inline: 10px;
+  }
+
+  .quick-menu-panel {
+    left: 0;
+    right: auto;
+    width: min(228px, calc(100vw - 28px));
+    transform-origin: top left;
+  }
+
+  .back-to-top {
+    right: 16px;
+    bottom: 16px;
+  }
+}
+
+@media (hover: none) {
+  .spotlight-surface::before {
+    display: none;
+  }
+
+  .nav-item:hover {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal-on-scroll { opacity: 1 !important; transform: none !important; }
+  .tilt-surface,
+  .magnetic { transform: none !important; }
+  .spotlight-surface::before { display: none !important; }
+}

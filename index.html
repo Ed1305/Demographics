@@ -53,12 +53,27 @@
         <!-- ─────────────── Workspace ─────────────── -->
         <div class="workspace">
             <header class="topbar">
-                <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation"><i class="fas fa-bars"></i></button>
+                <button class="nav-toggle magnetic" id="navToggle" type="button" aria-label="Open navigation" aria-controls="appSidebar" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
                 <div class="topbar-title">
                     <h1>Demographics Portal</h1>
                     <p>Workforce demographics &amp; retention</p>
                 </div>
                 <div class="topbar-actions">
+                    <div class="quick-menu" id="quickMenu">
+                        <button class="quick-menu-trigger" id="quickMenuTrigger" type="button" aria-expanded="false" aria-controls="quickMenuPanel">
+                            <i class="fas fa-compass" aria-hidden="true"></i>
+                            <span>Jump to</span>
+                            <i class="fas fa-chevron-down quick-menu-chevron" aria-hidden="true"></i>
+                        </button>
+                        <div class="quick-menu-panel" id="quickMenuPanel" hidden>
+                            <p class="quick-menu-heading">Navigate to</p>
+                            <a class="quick-menu-item" href="#overview" data-nav="overview"><i class="fas fa-gauge-high" aria-hidden="true"></i><span>Overview</span><i class="fas fa-arrow-up-right-from-square quick-menu-arrow" aria-hidden="true"></i></a>
+                            <a class="quick-menu-item" href="#analytics" data-nav="analytics"><i class="fas fa-chart-column" aria-hidden="true"></i><span>Analytics</span><i class="fas fa-arrow-up-right-from-square quick-menu-arrow" aria-hidden="true"></i></a>
+                            <a class="quick-menu-item" href="#retention" data-nav="retention"><i class="fas fa-users" aria-hidden="true"></i><span>Retention</span><i class="fas fa-arrow-up-right-from-square quick-menu-arrow" aria-hidden="true"></i></a>
+                            <a class="quick-menu-item" href="#employees" data-nav="employees"><i class="fas fa-address-book" aria-hidden="true"></i><span>Employees</span><i class="fas fa-arrow-up-right-from-square quick-menu-arrow" aria-hidden="true"></i></a>
+                            <a class="quick-menu-item" href="#data-controls" data-nav="data-controls"><i class="fas fa-database" aria-hidden="true"></i><span>Reporting data</span><i class="fas fa-arrow-up-right-from-square quick-menu-arrow" aria-hidden="true"></i></a>
+                        </div>
+                    </div>
                     <div class="month-pill">
                         <label class="sr-only" for="monthSelector">Reporting month</label>
                         <select id="monthSelector">
@@ -79,7 +94,7 @@
 
                 <!-- ── Reporting data ── -->
                 <section class="section-block" id="data-controls">
-                    <div class="controls-panel">
+                    <div class="controls-panel spotlight-surface">
                         <div class="controls-row">
                             <div class="control-group">
                                 <label>Reporting data</label>
@@ -103,7 +118,7 @@
                                     </label>
                                     <input type="file" id="fileInput" accept=".xlsx,.xlsm,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden>
                                     <span class="selected-file" id="selectedFileName">No file chosen</span>
-                                    <button class="primary-btn" id="uploadBtn" type="button"><i class="fas fa-cloud-upload-alt"></i> Upload &amp; Store</button>
+                                    <button class="primary-btn magnetic" id="uploadBtn" type="button"><i class="fas fa-cloud-upload-alt"></i> Upload &amp; Store</button>
                                 </div>
                                 <span class="upload-status" id="uploadStatus" data-state="idle"></span>
                             </div>
@@ -113,7 +128,7 @@
 
                 <!-- ── Empty state ── -->
                 <section class="empty-state-panel" id="emptyStatePanel">
-                    <div class="empty-state">
+                    <div class="empty-state spotlight-surface">
                         <div class="empty-icon"><i class="fas fa-chart-bar"></i></div>
                         <h2 id="emptyStateTitle">No monthly data yet</h2>
                         <p id="emptyStateDescription">The database has no stored reports yet.</p>
@@ -126,7 +141,7 @@
                 </section>
 
                 <div id="dashboardContent" hidden>
-                    <div class="filter-bar" id="filterBar"></div>
+                    <div class="filter-bar spotlight-surface" id="filterBar"></div>
 
                     <section class="section-block" id="overview">
                         <div class="section-heading">
@@ -201,6 +216,10 @@
         </div>
     </div>
 
+    <button class="back-to-top" id="backToTop" type="button" aria-label="Back to top" aria-hidden="true" tabindex="-1" title="Back to top">
+        <i class="fas fa-arrow-up" aria-hidden="true"></i>
+    </button>
+
     <div class="modal-overlay" id="loginModal">
         <div class="modal-card">
             <button class="modal-close" id="modalClose" type="button"><i class="fas fa-times"></i></button>
@@ -210,63 +229,12 @@
                 <label for="modalAccessCode">Access code</label>
                 <input type="password" id="modalAccessCode" placeholder="Access code" autocomplete="current-password">
             </div>
-            <button class="modal-btn" id="modalLoginBtn" type="button"><i class="fas fa-sign-in-alt"></i> Login</button>
+            <button class="modal-btn magnetic" id="modalLoginBtn" type="button"><i class="fas fa-sign-in-alt"></i> Login</button>
             <div class="error-message" id="modalError"></div>
         </div>
     </div>
 
     <script type="module" src="/src/main.ts"></script>
-
-    <!-- Presentation-only chrome: today's date label, sidebar highlighting, mobile drawer.
-         No application data or behaviour depends on any of this. -->
-    <script>
-      (function () {
-        var dateEl = document.getElementById('pageDate');
-        if (dateEl) {
-          try {
-            dateEl.textContent = new Date().toLocaleDateString(undefined, {
-              day: 'numeric', month: 'long', year: 'numeric'
-            });
-          } catch (e) { /* label is decorative */ }
-        }
-
-        var shell = document.getElementById('dashboardContainer');
-        var toggle = document.getElementById('navToggle');
-        var scrim = document.getElementById('sidebarScrim');
-        function closeNav() { if (shell) shell.classList.remove('nav-open'); }
-        if (toggle && shell) {
-          toggle.addEventListener('click', function () { shell.classList.toggle('nav-open'); });
-        }
-        if (scrim) scrim.addEventListener('click', closeNav);
-
-        var items = Array.prototype.slice.call(document.querySelectorAll('.nav-item[data-nav]'));
-        function setActive(id) {
-          items.forEach(function (a) { a.classList.toggle('is-active', a.getAttribute('data-nav') === id); });
-        }
-        items.forEach(function (a) {
-          a.addEventListener('click', function () {
-            setActive(a.getAttribute('data-nav'));
-            closeNav();
-          });
-        });
-
-        if ('IntersectionObserver' in window) {
-          var seen = {};
-          var obs = new IntersectionObserver(function (entries) {
-            entries.forEach(function (e) { seen[e.target.id] = e.isIntersecting ? e.intersectionRatio : 0; });
-            var best = null, bestRatio = 0;
-            Object.keys(seen).forEach(function (id) {
-              if (seen[id] > bestRatio) { bestRatio = seen[id]; best = id; }
-            });
-            if (best) setActive(best);
-          }, { rootMargin: '-96px 0px -55% 0px', threshold: [0, 0.2, 0.5, 1] });
-          items.forEach(function (a) {
-            var target = document.getElementById(a.getAttribute('data-nav'));
-            if (target) obs.observe(target);
-          });
-        }
-      })();
-    </script>
 
     <script>
       if (location.protocol === 'file:') {
