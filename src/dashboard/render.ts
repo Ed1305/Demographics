@@ -87,7 +87,7 @@ export function renderDashboard(data: Employee[]): void {
     <div class="filter-group"><label>Source</label><select id="sourceFilter"><option value="ALL">All Sources</option></select></div>
     <div class="filter-group"><label>Gender</label><select id="genderFilter"><option value="ALL">All Genders</option></select></div>
     <div class="filter-group"><label>Area</label><select id="areaFilter"><option value="ALL">All Areas</option></select></div>
-    <button class="reset-btn" id="resetFilters" type="button"><i class="fas fa-undo-alt"></i> Reset</button>
+    <button class="reset-btn magnetic" id="resetFilters" type="button"><i class="fas fa-undo-alt"></i> Reset</button>
   `;
 
   bindFilterEvents();
@@ -143,6 +143,9 @@ export function applyFilters(): void {
     <div class="card card--age"><div class="card-title">Avg Age</div><div class="card-value">${(filtered.reduce((acc, d) => acc + (+d.age || 0), 0) / total || 0).toFixed(1)}</div><div class="card-foot"><span class="card-dot"></span>years</div></div>
     <div class="card card--tenure"><div class="card-title">Avg Tenure</div><div class="card-value">${avgTenure}</div><div class="card-foot"><span class="card-dot"></span>days</div></div>
   `;
+  getById<HTMLDivElement>('summaryCards').querySelectorAll<HTMLElement>('.card').forEach((card) => {
+    card.classList.add('spotlight-surface', 'tilt-surface');
+  });
 
   const srcGroups: Record<string, StatusCounts> = {};
   filtered.forEach((d) => {
